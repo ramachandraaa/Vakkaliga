@@ -4,9 +4,12 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "farmers")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Farmer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -39,16 +42,25 @@ public class Farmer {
     @Column(name = "irrigation_type")
     private String irrigationType;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "current_crop_id")
     private Crop currentCrop;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "fertilizer_id")
     private Fertilizer farmingPractices;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "selling_crop_id")
+    private Crop sellingCrop;
+
     @ManyToMany(mappedBy = "farmers")
+    @JsonIgnoreProperties("farmers")
     private Set<Retailer> retailers = new HashSet<>();
+
+    @Column(name = "password_hash")
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
 
     // Getters and Setters
     public Long getId() {
@@ -147,12 +159,28 @@ public class Farmer {
         this.farmingPractices = farmingPractices;
     }
 
+    public Crop getSellingCrop() {
+        return sellingCrop;
+    }
+
+    public void setSellingCrop(Crop sellingCrop) {
+        this.sellingCrop = sellingCrop;
+    }
+
     public Set<Retailer> getRetailers() {
         return retailers;
     }
 
     public void setRetailers(Set<Retailer> retailers) {
         this.retailers = retailers;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     // Helper methods

@@ -12,4 +12,6 @@ public interface RetailerRepository extends JpaRepository<Retailer, Long> {
     boolean existsByLicenseNumber(String licenseNumber);
 
     List<Retailer> findByLicenseNumberIn(Set<String> licenseNumbers);
+
+    List<Retailer> findByBuyingCropId(Long cropId); // new finder
 }

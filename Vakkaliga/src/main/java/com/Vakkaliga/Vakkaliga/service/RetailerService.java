@@ -1,5 +1,6 @@
 package com.Vakkaliga.Vakkaliga.service;
 
+import com.Vakkaliga.Vakkaliga.Crop;
 import com.Vakkaliga.Vakkaliga.Retailer;
 import com.Vakkaliga.Vakkaliga.repository.RetailerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -116,5 +117,13 @@ public class RetailerService {
         }
 
         return retailerRepository.saveAll(updatedRetailers);
+    }
+
+    @Transactional
+    public Retailer buyCrop(Long retailerId, Crop crop) {
+        Retailer retailer = retailerRepository.findById(retailerId)
+            .orElseThrow(() -> new IllegalArgumentException("Retailer not found with id: " + retailerId));
+        retailer.setBuyingCrop(crop);
+        return retailerRepository.save(retailer);
     }
 }

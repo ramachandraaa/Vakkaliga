@@ -4,9 +4,11 @@ import jakarta.persistence.*;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "crops")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler", "farmers"})
 public class Crop {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,7 +32,14 @@ public class Crop {
     @Column(name = "description", length = 1000)
     private String description;
 
+    @Column(name = "type")
+    private String type;
+
+    @Column(name = "yield")
+    private Double yield;
+
     @OneToMany(mappedBy = "currentCrop")
+    @JsonIgnoreProperties({"currentCrop", "sellingCrop", "farmingPractices", "retailers", "password"})
     private Set<Farmer> farmers = new HashSet<>();
 
     // Getters and Setters
@@ -88,6 +97,22 @@ public class Crop {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public Double getYield() {
+        return yield;
+    }
+
+    public void setYield(Double yield) {
+        this.yield = yield;
     }
 
     public Set<Farmer> getFarmers() {

@@ -6,7 +6,9 @@ import java.util.Objects;
 import java.util.Set;
 
 @Entity
-@Table(name = "retailers")
+@Table(name = "retailers", uniqueConstraints = {
+    @UniqueConstraint(columnNames = "license_number")
+})
 public class Retailer {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -42,10 +44,18 @@ public class Retailer {
     @ManyToMany
     @JoinTable(
         name = "farmer_retailer",
-        joinColumns = @JoinColumn(name = "retailer_id"),
-        inverseJoinColumns = @JoinColumn(name = "farmer_id")
+        joinColumns = @JoinColumn(name = "retailer_id", referencedColumnName = "id"),
+        inverseJoinColumns = @JoinColumn(name = "farmer_id", referencedColumnName = "id")
     )
     private Set<Farmer> farmers = new HashSet<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "buying_crop_id")
+    private Crop buyingCrop;
+
+    // Constructor
+    public Retailer() {
+    }
 
     // Getters and Setters
     public Long getId() {
@@ -136,6 +146,14 @@ public class Retailer {
         this.farmers = farmers;
     }
 
+    public Crop getBuyingCrop() {
+        return buyingCrop;
+    }
+
+    public void setBuyingCrop(Crop buyingCrop) {
+        this.buyingCrop = buyingCrop;
+    }
+
     // Helper methods
     public void addFarmer(Farmer farmer) {
         this.farmers.add(farmer);
@@ -153,7 +171,8 @@ public class Retailer {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         Retailer retailer = (Retailer) o;
-        return Objects.equals(id, retailer.id) && Objects.equals(licenseNumber, retailer.licenseNumber);
+        return Objects.equals(id, retailer.id) &&
+               Objects.equals(licenseNumber, retailer.licenseNumber);
     }
 
     @Override
